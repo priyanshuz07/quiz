@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}My results | QuizMaster{% endblock %}
+
+{% block content %}
+<section class="content-column">
+    <a class="back-link" href="{% url 'quizzes:quiz_list' %}#quiz-library"><span aria-hidden="true">←</span> All quizzes</a>
+    <h1 class="page-heading">My results</h1>
+    {% if results %}
+        <ul class="history-list">
+            {% for result in results %}
+                <li class="history-item">
+                    <div class="history-summary">
+                        <h2>{{ result.quiz_title }}</h2>
+                        <time datetime="{{ result.created_at|date:'c' }}">{{ result.created_at|date:"M j, Y · g:i A" }}</time>
+                    </div>
+                    <span class="history-score">{{ result.score }} / {{ result.total }}</span>
+                    <a class="card-link" href="{% url 'quizzes:result_detail' result.pk %}"
+                       aria-label="Review result for {{ result.quiz_title }}">Review <span aria-hidden="true">→</span></a>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <div class="empty-state">
+            <p>No quiz results yet.</p>
+            <a class="button button-primary" href="{% url 'quizzes:quiz_list' %}#quiz-library">Browse quizzes</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

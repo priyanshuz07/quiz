@@ -1,0 +1,46 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8f6ff">
+    <title>{% block title %}QuizMaster{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'quizzes/styles.css' %}">
+    {% block scripts %}{% endblock %}
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="{% url 'quizzes:quiz_list' %}">
+                <span class="brand-mark" aria-hidden="true">?</span>
+                QuizMaster
+            </a>
+            <nav class="header-nav{% if user.is_authenticated %} signed-in-nav{% endif %}" aria-label="Main navigation">
+                <a href="{% url 'quizzes:quiz_list' %}#quiz-library"
+                   {% if request.resolver_match.url_name == 'quiz_list' %}aria-current="page"{% endif %}>Quizzes</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'quizzes:result_history' %}"
+                       {% if request.resolver_match.url_name == 'result_history' %}aria-current="page"{% endif %}>My results</a>
+                {% endif %}
+            </nav>
+            <div class="header-actions">
+                {% if user.is_authenticated %}
+                    <span class="header-username" title="{{ user.get_username }}">{{ user.get_username }}</span>
+                    <form method="post" action="{% url 'quizzes:logout' %}">
+                        {% csrf_token %}
+                        <button class="button button-quiet button-small" type="submit">Log out</button>
+                    </form>
+                {% else %}
+                    <a class="login-link" href="{% url 'quizzes:login' %}">Log in</a>
+                    <a class="button button-primary button-small" href="{% url 'quizzes:register' %}">Create account</a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+    <main id="main-content" class="container">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

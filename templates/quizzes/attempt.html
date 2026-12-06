@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ quiz.title }} | QuizMaster{% endblock %}
+
+{% block scripts %}<script src="{% static 'quizzes/attempt.js' %}" defer></script>{% endblock %}
+
+{% block content %}
+<div class="content-column">
+    <a class="back-link" href="{% url 'quizzes:quiz_list' %}#quiz-library"><span aria-hidden="true">←</span> All quizzes</a>
+    <header class="attempt-header theme-{{ quiz.category }}">
+        <p class="category">{{ quiz.get_category_display }}</p>
+        <h1>{{ quiz.title }}</h1>
+        <p class="attempt-intro">Choose one answer per question. Each correct answer earns one point.</p>
+        <div class="quiz-progress" data-quiz-progress hidden>
+            <div class="progress-label">
+                <span>Progress</span>
+                <span aria-live="polite"><span data-answered>0</span> / {{ question_count }} answered</span>
+            </div>
+            <progress max="{{ question_count }}" value="0" aria-label="Questions answered"></progress>
+        </div>
+    </header>
+
+    <form class="attempt-form" method="post" data-quiz-form>
+        {% csrf_token %}
+        {{ form.submission_id }}
+        {% if form.submission_id.errors %}
+            <p class="form-error" role="alert">This attempt form is invalid. <a href="{% url 'quizzes:attempt_quiz' quiz.pk %}">Reload the quiz</a> and try again.</p>
+        {% endif %}
+        {% for field in form.visible_fields %}
+            <div class="question-panel">
+                <fieldset {% if field.errors %}aria-describedby="{{ field.auto_id }}_errors"{% endif %}>
+                    <legend>
+                        <span class="question-number">Question {{ forloop.counter }} of {{ question_count }}</span>
+                        <span class="question-text">{{ field.label }}</span>
+                    </legend>
+                    {{ field.errors }}
+                    <div class="answer-grid">
+                        {% for option in field %}
+                            <label class="answer-option" for="{{ option.id_for_label }}">
+                                {{ option.tag }}
+                                <span class="answer-letter" aria-hidden="true">{{ option.data.value }}</span>
+                                <span class="answer-text">{{ option.choice_label }}</span>
+                                <span class="answer-radio" aria-hidden="true"></span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+            </div>
+        {% endfor %}
+        <div class="submit-row">
+            <button class="button button-primary submit-quiz" type="submit">Submit quiz <span aria-hidden="true">→</span></button>
+        </div>
+    </form>
+</div>
+{% endblock %}

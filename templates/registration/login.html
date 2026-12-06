@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}Log in | QuizMaster{% endblock %}
+
+{% block content %}
+<section class="auth-panel">
+    <span class="auth-mark" aria-hidden="true">?</span>
+    <h1>Log in</h1>
+    <form method="post">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        {% include "registration/_fields.html" %}
+        <button class="button button-primary auth-submit" type="submit">Log in</button>
+    </form>
+    <p class="auth-switch">
+        New to QuizMaster?
+        <a href="{% url 'quizzes:register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a>
+    </p>
+</section>
+{% endblock %}

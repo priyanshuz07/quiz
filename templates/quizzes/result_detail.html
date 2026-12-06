@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}{{ result.quiz_title }} result | QuizMaster{% endblock %}
+
+{% block content %}
+<div class="content-column">
+    <a class="back-link" href="{% url 'quizzes:result_history' %}"><span aria-hidden="true">←</span> My results</a>
+    <section class="result-banner" aria-labelledby="result-title">
+        <div class="result-copy">
+            <h1 id="result-title">Quiz complete!</h1>
+            <p>{{ result.quiz_title }}</p>
+            <a class="button button-yellow button-small" href="{% url 'quizzes:quiz_list' %}#quiz-library">Explore quizzes <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="result-score">
+            <span class="result-spark" aria-hidden="true">✦</span>
+            <span class="score-label">Your score</span>
+            <span class="score-value">{{ result.score }}<span class="score-total"> / {{ result.total }}</span></span>
+        </div>
+    </section>
+
+    <section class="answer-review" aria-labelledby="review-title">
+        <h2 id="review-title">Answer review</h2>
+        <ol class="review-list">
+            {% for answer in result.answers %}
+                <li class="review-item {% if answer.is_correct %}review-correct{% else %}review-incorrect{% endif %}">
+                    <span class="review-icon" aria-hidden="true">{% if answer.is_correct %}✓{% else %}×{% endif %}</span>
+                    <div class="review-copy">
+                        <h3>{{ forloop.counter }}. {{ answer.prompt }}</h3>
+                        {% if not answer.is_correct %}
+                            <p>Your answer <strong>{{ answer.selected }}</strong></p>
+                        {% endif %}
+                        <p>Correct answer <strong>{{ answer.correct }}</strong></p>
+                    </div>
+                    <span class="review-status">{% if answer.is_correct %}Correct{% else %}Incorrect{% endif %}</span>
+                </li>
+            {% endfor %}
+        </ol>
+    </section>
+</div>
+{% endblock %}

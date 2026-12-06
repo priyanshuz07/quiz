@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero" aria-labelledby="hero-title">
+    <div class="hero-copy">
+        <h1 id="hero-title">Put your brain<br><span>to the test.</span></h1>
+        <p>Pick a quiz, challenge yourself, and see what you got right.</p>
+        <a class="button button-yellow" href="#quiz-library">Explore quizzes <span aria-hidden="true">↓</span></a>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+        <span class="orbit orbit-one"></span>
+        <span class="orbit orbit-two"></span>
+        <div class="hero-sheet sheet-back">
+            <span class="sheet-check">✓</span>
+            <span class="sheet-line"></span>
+            <span class="sheet-line sheet-line-short"></span>
+        </div>
+        <div class="hero-sheet sheet-front">
+            <span class="sheet-mark">?</span>
+            <span class="sheet-dots"><i></i><i></i><i></i><i></i></span>
+        </div>
+        <span class="hero-spark spark-one">✦</span>
+        <span class="hero-spark spark-two">✦</span>
+        <span class="hero-spark spark-three">✧</span>
+        <span class="hero-spark spark-four">✦</span>
+    </div>
+</section>
+
+<section class="quiz-library" id="quiz-library" aria-labelledby="library-title">
+    <h2 id="library-title">Choose a quiz</h2>
+    <div class="quiz-grid">
+        {% for quiz in quizzes %}
+            <article class="quiz-card theme-{{ quiz.category }}">
+                <div class="card-art" aria-hidden="true">
+                    <span class="card-icon">
+                        {% if quiz.category == "computing" %}
+                            <span class="code-icon">&gt;_</span>
+                        {% elif quiz.category == "math" %}
+                            <span class="math-icon">÷</span>
+                        {% elif quiz.category == "science" %}
+                            <span class="atom"><i></i><i></i><i></i></span>
+                        {% else %}
+                            <span>?</span>
+                        {% endif %}
+                    </span>
+                    <span class="card-spark">✦</span>
+                </div>
+                <div class="card-body">
+                    <p class="category">{{ quiz.get_category_display }}</p>
+                    <h3>{{ quiz.title }}</h3>
+                    <p class="card-description">{{ quiz.description }}</p>
+                    <div class="card-footer">
+                        <span class="question-count">{{ quiz.question_count }} question{{ quiz.question_count|pluralize }}</span>
+                        <a class="card-link" href="{% url 'quizzes:attempt_quiz' quiz.pk %}"
+                           aria-label="Start quiz {{ quiz.title }}">Start quiz <span aria-hidden="true">→</span></a>
+                    </div>
+                </div>
+            </article>
+        {% empty %}
+            <p class="empty-state">There are no quizzes available yet.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
